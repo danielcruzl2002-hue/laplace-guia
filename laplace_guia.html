@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformadas de Laplace — Guía completa</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --paper: #F7F4EC;
+  --paper-line: #E2DCC9;
+  --ink: #1C2B45;
+  --ink-soft: #4A5872;
+  --t-domain: #2E7D6B;
+  --t-domain-soft: #E4F1EC;
+  --s-domain: #C1440E;
+  --s-domain-soft: #FBE9DE;
+  --gold: #C79A1E;
+  --gold-soft: #FBF2DA;
+  --white: #FFFFFF;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  background: var(--paper);
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.55;
+  padding-bottom: 60px;
+}
+
+.wrap{ max-width: 980px; margin: 0 auto; padding: 0 32px; }
+
+/* ---------- HERO ---------- */
+.hero{
+  padding: 64px 0 40px;
+  position: relative;
+}
+.eyebrow{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--s-domain);
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.hero h1{
+  font-family:'Space Grotesk', sans-serif;
+  font-size: clamp(38px, 6vw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.05;
+}
+.hero h1 span{ color: var(--s-domain); }
+.hero p.sub{
+  margin-top: 16px;
+  max-width: 560px;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+.hero p.author{
+  margin-top: 14px;
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--s-domain);
+}
+.hero p.author b{ color: var(--s-domain); }
+
+.bridge{
+  margin-top: 40px;
+  border: 1.5px solid var(--paper-line);
+  background: var(--white);
+  border-radius: 4px;
+  padding: 28px 28px 22px;
+  display:flex; align-items:center; gap:0;
+}
+.bridge-side{ flex:1; text-align:center; }
+.bridge-label{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; margin-bottom:6px;}
+.bridge-side.t .bridge-label{ color: var(--t-domain); }
+.bridge-side.s .bridge-label{ color: var(--s-domain); }
+.bridge-formula{ font-family:'JetBrains Mono', monospace; font-size:15px; }
+.bridge-mid{
+  flex: 0 0 140px;
+  text-align: center;
+  position: relative;
+}
+.bridge-mid .op{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px; font-weight:600;
+  color: var(--gold);
+  display:block;
+  margin-top: 6px;
+}
+.arrow{ font-size: 26px; color: var(--ink-soft); }
+
+svg text{ font-family:'JetBrains Mono', monospace; }
+
+/* ---------- SECTION SHELL ---------- */
+section{ padding: 46px 0; border-top: 1px solid var(--paper-line); }
+.tag{
+  display:inline-block;
+  font-family:'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing:.08em; text-transform:uppercase;
+  color: var(--ink-soft);
+  border: 1px solid var(--paper-line);
+  padding: 3px 10px; border-radius: 20px;
+  margin-bottom: 14px;
+  background: var(--white);
+}
+h2{
+  font-family:'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+h2 .num{ color: var(--s-domain); font-family:'JetBrains Mono', monospace; font-weight:600; font-size: 20px; margin-right: 8px;}
+p.lead{ color: var(--ink-soft); max-width: 680px; margin-bottom: 22px; font-size: 15.5px;}
+
+/* ---------- DEFINITION ---------- */
+.def-box{
+  background: var(--white);
+  border: 1.5px solid var(--paper-line);
+  border-left: 4px solid var(--s-domain);
+  padding: 22px 26px;
+  border-radius: 4px;
+  margin-bottom: 18px;
+}
+.def-box .formula{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 20px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.def-box .note{ font-size: 14px; color: var(--ink-soft); }
+
+.use-grid{
+  display:grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 20px;
+}
+.use-card{
+  background: var(--white); border:1px solid var(--paper-line); border-radius:4px;
+  padding: 16px 16px 18px;
+}
+.use-card .icon{ font-size: 20px; margin-bottom:8px; display:block; }
+.use-card h4{ font-family:'Space Grotesk',sans-serif; font-size:15px; margin-bottom:4px; }
+.use-card p{ font-size:13px; color:var(--ink-soft); }
+
+/* ---------- TABLE ---------- */
+table.transform-table{
+  width:100%; border-collapse: collapse;
+  background: var(--white); border:1.5px solid var(--paper-line); border-radius:4px; overflow:hidden;
+}
+table.transform-table th{
+  font-family:'JetBrains Mono', monospace; font-size: 12px; text-transform:uppercase; letter-spacing:.06em;
+  text-align:left; padding: 12px 16px; background: var(--ink); color: var(--paper);
+}
+table.transform-table td{
+  padding: 10px 16px; border-top: 1px solid var(--paper-line); font-family:'JetBrains Mono', monospace; font-size: 14.5px;
+}
+table.transform-table td.ft{ color: var(--t-domain); font-weight:600; }
+table.transform-table td.fs{ color: var(--s-domain); font-weight:600; }
+table.transform-table tr:nth-child(even) td{ background: #FBFAF6; }
+
+/* ---------- PROPERTIES ---------- */
+.prop-grid{
+  display:grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+}
+.prop-card{
+  background: var(--white); border: 1px solid var(--paper-line); border-radius: 4px; padding: 18px 20px;
+}
+.prop-card h4{
+  font-family:'Space Grotesk', sans-serif; font-size: 15px; margin-bottom: 8px; color: var(--ink);
+}
+.prop-card .formula{
+  font-family:'JetBrains Mono', monospace; font-size: 15px; color: var(--s-domain); margin-bottom: 6px;
+}
+.prop-card p{ font-size: 13px; color: var(--ink-soft); }
+
+/* ---------- PROCESS / ROUTE ---------- */
+.route{
+  display:flex; flex-direction:column; gap: 0;
+  border: 1.5px solid var(--paper-line); border-radius: 4px; background: var(--white); overflow:hidden;
+}
+.route-step{
+  display:flex; gap: 18px; padding: 18px 22px; border-top: 1px solid var(--paper-line);
+  align-items:flex-start;
+}
+.route-step:first-child{ border-top:none; }
+.route-num{
+  font-family:'JetBrains Mono', monospace; font-weight:700; font-size: 18px;
+  color: var(--white); background: var(--s-domain);
+  width: 32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.route-body h4{ font-family:'Space Grotesk', sans-serif; font-size:16px; margin-bottom:4px; }
+.route-body p{ font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- EXERCISE ---------- */
+.exercise-box{
+  background: var(--ink); color: var(--paper);
+  border-radius: 6px; padding: 30px 32px; margin-bottom: 24px;
+}
+.exercise-box .tag{ background: transparent; border-color: rgba(247,244,236,0.25); color: var(--gold); }
+.exercise-box h3{ font-family:'Space Grotesk', sans-serif; font-size: 22px; margin-bottom: 10px; }
+.exercise-box .statement{ font-family:'JetBrains Mono', monospace; font-size: 16px; color: var(--paper); }
+.exercise-box .conditions{ font-family:'JetBrains Mono', monospace; font-size: 14px; color: #C9D6C9; margin-top:6px;}
+
+.step{
+  background: var(--white); border:1px solid var(--paper-line); border-radius: 4px;
+  padding: 20px 24px; margin-bottom: 12px;
+}
+.step .step-head{ display:flex; align-items:center; gap:10px; margin-bottom: 10px; }
+.step .step-head .badge{
+  font-family:'JetBrains Mono', monospace; font-weight:700; font-size:13px;
+  background: var(--gold-soft); color: var(--gold); border:1px solid var(--gold);
+  padding: 2px 10px; border-radius: 20px;
+}
+.step .step-head h4{ font-family:'Space Grotesk', sans-serif; font-size: 16px; }
+.step .math{ font-family:'JetBrains Mono', monospace; font-size: 15.5px; color: var(--ink); background: #FBFAF6; padding: 12px 16px; border-radius: 4px; border: 1px solid var(--paper-line); margin: 6px 0;}
+.step p.explain{ font-size: 13.5px; color: var(--ink-soft); margin-top: 6px;}
+.step .math .s{ color: var(--s-domain); }
+.step .math .t{ color: var(--t-domain); }
+
+.result-box{
+  background: var(--t-domain-soft); border: 1.5px solid var(--t-domain); border-radius: 4px;
+  padding: 20px 24px; margin-top: 6px;
+}
+.result-box .badge2{ font-family:'JetBrains Mono', monospace; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color: var(--t-domain); font-weight:700; margin-bottom:8px; display:block;}
+.result-box .math{ font-family:'JetBrains Mono', monospace; font-size: 19px; color: var(--ink); background:transparent; border:none; padding:0;}
+
+/* ---------- ERRORS ---------- */
+.error-list{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.error-item{
+  background: var(--s-domain-soft); border:1px solid var(--s-domain); border-radius: 4px;
+  padding: 14px 16px; font-size: 13.5px; display:flex; gap:10px;
+}
+.error-item .x{ color: var(--s-domain); font-weight:700; font-family:'JetBrains Mono',monospace; flex-shrink:0;}
+
+/* ---------- FOOTER ---------- */
+footer{
+  margin-top: 20px; padding-top: 26px; border-top: 1px solid var(--paper-line);
+  display:flex; justify-content: space-between; align-items:flex-end; flex-wrap:wrap; gap: 12px;
+}
+footer .who{ font-size: 13px; color: var(--ink-soft); }
+footer .who b{ color: var(--ink); }
+footer .mark{ font-family:'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); }
+
+@media (max-width: 720px){
+  .use-grid{ grid-template-columns: 1fr; }
+  .prop-grid{ grid-template-columns: 1fr; }
+  .error-list{ grid-template-columns: 1fr; }
+  .bridge{ flex-direction: column; gap: 18px; }
+  .bridge-mid{ transform: rotate(90deg); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Guía de estudio · Ecuaciones diferenciales</div>
+    <h1>Transformadas de <span>Laplace</span></h1>
+    <p class="sub">De la teoría a la práctica: qué es, cómo se usa y cómo resolver una ecuación diferencial paso a paso.</p>
+    <p class="author">Por <b>Daniel Cruz</b></p>
+
+    <div class="bridge">
+      <div class="bridge-side t">
+        <div class="bridge-label">Dominio del tiempo</div>
+        <div class="bridge-formula">f(t)</div>
+      </div>
+      <div class="bridge-mid">
+        <svg viewBox="0 0 140 60" width="140" height="60">
+          <line x1="10" y1="30" x2="130" y2="30" stroke="#1C2B45" stroke-width="1.5"/>
+          <polygon points="130,24 140,30 130,36" fill="#1C2B45"/>
+        </svg>
+        <span class="op">ℒ { f(t) }</span>
+      </div>
+      <div class="bridge-side s">
+        <div class="bridge-label">Dominio de Laplace</div>
+        <div class="bridge-formula">F(s)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. QUE ES -->
+  <section>
+    <div class="tag">01 · Concepto</div>
+    <h2>¿Qué es y para qué sirve?</h2>
+    <p class="lead">La Transformada de Laplace convierte una función del tiempo <em>t</em> en una función de la variable compleja <em>s</em>. Esto cambia ecuaciones diferenciales por ecuaciones algebraicas, mucho más fáciles de resolver.</p>
+
+    <div class="def-box">
+      <div class="formula">F(s) = ℒ{f(t)} = ∫<sub>0</sub><sup>∞</sup> f(t)&nbsp;e<sup>−st</sup> dt</div>
+      <div class="note">Existe si f(t) es continua a tramos en [0, ∞) y de orden exponencial (no crece más rápido que Ce<sup>at</sup>).</div>
+    </div>
+
+    <div class="use-grid">
+      <div class="use-card">
+        <span class="icon">⚙️</span>
+        <h4>Sistemas dinámicos</h4>
+        <p>Modelar respuesta de sistemas mecánicos o eléctricos ante entradas escalón, impulso o senoidales.</p>
+      </div>
+      <div class="use-card">
+        <span class="icon">🔁</span>
+        <h4>Ecuaciones diferenciales</h4>
+        <p>Resolver EDs lineales con condiciones iniciales sin pasar por integrales sucesivas.</p>
+      </div>
+      <div class="use-card">
+        <span class="icon">📈</span>
+        <h4>Control y procesos</h4>
+        <p>Base de las funciones de transferencia usadas en control de procesos industriales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TABLA -->
+  <section>
+    <div class="tag">02 · Referencia rápida</div>
+    <h2>Tabla de transformadas fundamentales</h2>
+    <p class="lead">Las que más se repiten en los ejercicios de clase. Tenerlas a mano ahorra tiempo en el examen.</p>
+    <table class="transform-table">
+      <tr><th>f(t)</th><th>F(s) = ℒ{f(t)}</th></tr>
+      <tr><td class="ft">1</td><td class="fs">1 / s</td></tr>
+      <tr><td class="ft">t<sup>n</sup></td><td class="fs">n! / s<sup>n+1</sup></td></tr>
+      <tr><td class="ft">e<sup>at</sup></td><td class="fs">1 / (s − a)</td></tr>
+      <tr><td class="ft">sin(ωt)</td><td class="fs">ω / (s² + ω²)</td></tr>
+      <tr><td class="ft">cos(ωt)</td><td class="fs">s / (s² + ω²)</td></tr>
+      <tr><td class="ft">e<sup>at</sup> f(t)</td><td class="fs">F(s − a)</td></tr>
+      <tr><td class="ft">f '(t)</td><td class="fs">sF(s) − f(0)</td></tr>
+      <tr><td class="ft">f ''(t)</td><td class="fs">s²F(s) − sf(0) − f '(0)</td></tr>
+    </table>
+  </section>
+
+  <!-- 3. PROPIEDADES -->
+  <section>
+    <div class="tag">03 · Herramientas</div>
+    <h2>Propiedades clave</h2>
+    <p class="lead">Estas son las que realmente se usan al resolver una ecuación diferencial completa.</p>
+    <div class="prop-grid">
+      <div class="prop-card">
+        <h4>Linealidad</h4>
+        <div class="formula">ℒ{af(t) + bg(t)} = aF(s) + bG(s)</div>
+        <p>Permite transformar término por término.</p>
+      </div>
+      <div class="prop-card">
+        <h4>Transformada de la derivada</h4>
+        <div class="formula">ℒ{y'} = sY(s) − y(0)</div>
+        <p>Aquí es donde entran las condiciones iniciales.</p>
+      </div>
+      <div class="prop-card">
+        <h4>Transformada de la segunda derivada</h4>
+        <div class="formula">ℒ{y''} = s²Y(s) − sy(0) − y'(0)</div>
+        <p>Se usa en ecuaciones de segundo orden (masa-resorte, circuitos RLC).</p>
+      </div>
+      <div class="prop-card">
+        <h4>Desplazamiento en s</h4>
+        <div class="formula">ℒ{e<sup>at</sup>f(t)} = F(s − a)</div>
+        <p>Útil cuando aparece un factor exponencial multiplicando.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. RUTA -->
+  <section>
+    <div class="tag">04 · Método</div>
+    <h2>Ruta de solución</h2>
+    <p class="lead">Siempre en este orden, sin saltarse pasos.</p>
+    <div class="route">
+      <div class="route-step">
+        <div class="route-num">1</div>
+        <div class="route-body"><h4>Aplicar ℒ a ambos lados</h4><p>Transformar cada término de la ecuación diferencial usando la tabla y las propiedades.</p></div>
+      </div>
+      <div class="route-step">
+        <div class="route-num">2</div>
+        <div class="route-body"><h4>Sustituir las condiciones iniciales</h4><p>Reemplazar y(0), y'(0), etc. con los valores dados en el problema.</p></div>
+      </div>
+      <div class="route-step">
+        <div class="route-num">3</div>
+        <div class="route-body"><h4>Despejar Y(s)</h4><p>Agrupar términos algebraicamente hasta dejar Y(s) sola en un lado.</p></div>
+      </div>
+      <div class="route-step">
+        <div class="route-num">4</div>
+        <div class="route-body"><h4>Descomponer en fracciones parciales</h4><p>Si el denominador es un polinomio con varias raíces, separar Y(s) en fracciones simples.</p></div>
+      </div>
+      <div class="route-step">
+        <div class="route-num">5</div>
+        <div class="route-body"><h4>Aplicar la transformada inversa</h4><p>Usar la tabla en sentido contrario para volver de F(s) a f(t): esa es la solución y(t).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. EJERCICIO -->
+  <section>
+    <div class="tag">05 · Ejercicio práctico</div>
+    <h2>Resolvamos una ecuación diferencial</h2>
+    <p class="lead">Aplicamos exactamente la ruta de 5 pasos anterior a un caso concreto.</p>
+
+    <div class="exercise-box">
+      <div class="tag">Enunciado</div>
+      <h3>Ecuación de segundo orden con condiciones iniciales</h3>
+      <div class="statement">y'' + 5y' + 6y = 0</div>
+      <div class="conditions">y(0) = 1 &nbsp;&nbsp; y'(0) = −1</div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="badge">Paso 1</span><h4>Aplicar ℒ a ambos lados</h4></div>
+      <div class="math">ℒ{y''} + 5ℒ{y'} + 6ℒ{y} = 0</div>
+      <div class="math">[<span class="s">s²Y(s)</span> − sy(0) − y'(0)] + 5[<span class="s">sY(s)</span> − y(0)] + 6<span class="s">Y(s)</span> = 0</div>
+      <p class="explain">Se sustituye cada derivada por su transformada según la tabla de propiedades.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="badge">Paso 2</span><h4>Sustituir las condiciones iniciales</h4></div>
+      <div class="math">[s²Y(s) − s(1) − (−1)] + 5[sY(s) − 1] + 6Y(s) = 0</div>
+      <div class="math">s²Y(s) − s + 1 + 5sY(s) − 5 + 6Y(s) = 0</div>
+      <p class="explain">y(0) = 1 y y'(0) = −1 se reemplazan directamente en la expresión del paso 1.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="badge">Paso 3</span><h4>Despejar Y(s)</h4></div>
+      <div class="math">Y(s)(s² + 5s + 6) = s + 4</div>
+      <div class="math"><span class="s">Y(s) = (s + 4) / (s² + 5s + 6)</span></div>
+      <p class="explain">Se agrupan los términos con Y(s) y se pasa el resto al otro lado.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="badge">Paso 4</span><h4>Fracciones parciales</h4></div>
+      <div class="math">s² + 5s + 6 = (s + 2)(s + 3)</div>
+      <div class="math">(s + 4) / [(s + 2)(s + 3)] = A/(s + 2) + B/(s + 3)</div>
+      <div class="math">A = 2 &nbsp;&nbsp; B = −1  →  Y(s) = 2/(s + 2) − 1/(s + 3)</div>
+      <p class="explain">Se factoriza el denominador y se resuelve el sistema para A y B (por sustitución de raíces).</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="badge">Paso 5</span><h4>Transformada inversa</h4></div>
+      <div class="math">ℒ<sup>−1</sup>{1/(s − a)} = e<sup>at</sup></div>
+      <div class="result-box">
+        <span class="badge2">Solución</span>
+        <div class="math"><span class="t">y(t) = 2e<sup>−2t</sup> − e<sup>−3t</sup></span></div>
+      </div>
+      <p class="explain">Se regresa al dominio del tiempo aplicando la tabla en sentido inverso a cada fracción.</p>
+    </div>
+  </section>
+
+  <!-- 6. ERRORES COMUNES -->
+  <section>
+    <div class="tag">06 · Antes de entregar</div>
+    <h2>Errores comunes</h2>
+    <div class="error-list">
+      <div class="error-item"><span class="x">✕</span> Olvidar sustituir y(0) o y'(0) al transformar las derivadas.</div>
+      <div class="error-item"><span class="x">✕</span> Confundir ℒ{y'} = sY(s) − y(0) con ℒ{y''}.</div>
+      <div class="error-item"><span class="x">✕</span> No factorizar bien el denominador antes de fracciones parciales.</div>
+      <div class="error-item"><span class="x">✕</span> Dejar la respuesta en s en vez de aplicar la transformada inversa.</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="who">Material elaborado por <b>Daniel Cruz</b> · Guía de apoyo para estudiantes de futuros cuatrimestres.</div>
+    <div class="mark">ℒ{f(t)} → F(s)</div>
+  </footer>
+
+</div>
+</body>
+</html>
